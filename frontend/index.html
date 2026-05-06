@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Smart Agriculture</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #43a047;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 55px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      width: 400px;
+      margin: 30px auto;
+      padding: 30px;
+      border-radius: 20px;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      padding: 12px 25px;
+      background: #00e676;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    li {
+      list-style: none;
+      background: rgba(255,255,255,0.2);
+      margin: 10px;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌾 AI Smart Agriculture</h1>
+
+<div class="card">
+
+  <h2>Add Farmer</h2>
+
+  <input type="text" id="name" placeholder="Name">
+  <input type="text" id="crop" placeholder="Crop">
+  <input type="text" id="location" placeholder="Location">
+
+  <button onclick="addFarmer()">Submit</button>
+
+</div>
+
+<div class="card">
+
+  <h2>Farmers Data</h2>
+
+  <ul id="farmersList"></ul>
+
+</div>
+
+<script>
+
+const API = "http://98.82.226.189:3000";
+
+async function loadFarmers() {
+
+  const response = await fetch(API + "/farmers");
+
+  const data = await response.json();
+
+  const farmersList = document.getElementById("farmersList");
+
+  farmersList.innerHTML = "";
+
+  data.forEach((farmer) => {
+
+    const li = document.createElement("li");
+
+    li.innerHTML =
+      `<b>${farmer.name}</b> - ${farmer.crop} (${farmer.location})`;
+
+    farmersList.appendChild(li);
+
+  });
+}
+
+async function addFarmer() {
+
+  const name = document.getElementById("name").value;
+  const crop = document.getElementById("crop").value;
+  const location = document.getElementById("location").value;
+
+  await fetch(API + "/add", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      name,
+      crop,
+      location
+    })
+
+  });
+
+  loadFarmers();
+}
+
+loadFarmers();
+
+</script>
+
+</body>
+</html>
